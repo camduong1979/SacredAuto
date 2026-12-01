@@ -1,0 +1,159 @@
+{
+    "global": {
+        "toggle_key": ",",
+        "focus_guard": true
+    },
+    "potion_system": {
+        "enabled": true,
+        "threshold_percent": 30,
+        "key": "space"
+    },
+    "hotkey_system": {
+        "enabled": true,
+        "use_selective_suppress": true,
+        "combos": [
+            {
+                "name": "Hold Left (S)",
+                "enabled": true,
+                "trigger_key": "s",
+                "suppress": true,
+                "resume_after_interrupt": true,
+                "sequence": [
+                    {
+                        "action": "left_down",
+                        "wait": 0
+                    }
+                ],
+                "on_release": [
+                    {
+                        "action": "left_up",
+                        "wait": 0
+                    }
+                ]
+            },
+            {
+                "name": "Hold Right (D)",
+                "enabled": true,
+                "trigger_key": "d",
+                "suppress": true,
+                "resume_after_interrupt": true,
+                "sequence": [
+                    {
+                        "action": "right_down",
+                        "wait": 0
+                    }
+                ],
+                "on_release": [
+                    {
+                        "action": "right_up",
+                        "wait": 0
+                    }
+                ]
+            },
+            {
+                "name": "Combo 1 -> 7",
+                "enabled": true,
+                "trigger_key": "1",
+                "suppress": true,
+                "sequence": [
+                    {
+                        "action": "press",
+                        "key": "7",
+                        "wait": 0.03
+                    },
+                    {
+                        "action": "click_right",
+                        "key": "",
+                        "hold": 0.03,
+                        "wait": 0.05
+                    },
+                    {
+                        "action": "press",
+                        "key": "6",
+                        "wait": 0.05
+                    }
+                ]
+            },
+            {
+                "name": "Combo 2 -> 8",
+                "enabled": true,
+                "trigger_key": "2",
+                "suppress": true,
+                "sequence": [
+                    {
+                        "action": "press",
+                        "key": "8",
+                        "wait": 0.03
+                    },
+                    {
+                        "action": "click_right",
+                        "key": "",
+                        "hold": 0.03,
+                        "wait": 0.05
+                    },
+                    {
+                        "action": "press",
+                        "key": "6",
+                        "wait": 0.05
+                    }
+                ]
+            },
+            {
+                "name": "Combo 3 -> 9",
+                "enabled": true,
+                "trigger_key": "3",
+                "suppress": true,
+                "sequence": [
+                    {
+                        "action": "press",
+                        "key": "9",
+                        "wait": 0.03
+                    },
+                    {
+                        "action": "click_right",
+                        "key": "",
+                        "hold": 0.03,
+                        "wait": 0.05
+                    },
+                    {
+                        "action": "press",
+                        "key": "6",
+                        "wait": 0.05
+                    }
+                ]
+            },
+            {
+                "name": "Combo 4 -> 0",
+                "enabled": true,
+                "trigger_key": "4",
+                "suppress": true,
+                "sequence": [
+                    {
+                        "action": "press",
+                        "key": "0",
+                        "wait": 0.03
+                    },
+                    {
+                        "action": "click_right",
+                        "key": "",
+                        "hold": 0.03,
+                        "wait": 0.05
+                    },
+                    {
+                        "action": "press",
+                        "key": "6",
+                        "wait": 0.05
+                    }
+                ]
+            }
+        ]
+    },
+    "quest_system": {
+        "enabled": true,
+        "toggle_key": ".",
+        "trigger_key": "/",
+        "delay_step1": 0.1,
+        "delay_step2": 0.1,
+        "delay_step3": 0.4
+    }
+}

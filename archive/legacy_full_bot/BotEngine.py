@@ -218,7 +218,10 @@ class BotEngine:
                         time.sleep(2)
                         continue
 
-                toggle_key = self.config.get('global', {}).get('toggle_key', 'd')
+                # --- OLD CODE (REPLACED) ---
+                # toggle_key = self.config.get('global', {}).get('toggle_key', 'd')
+                # ---------------------------
+                toggle_key = self.config.get('global', {}).get('toggle_key', ',')
                 if keyboard.is_pressed(toggle_key):
                     self.is_running = not self.is_running
                     winsound.Beep(1000 if self.is_running else 500, 200)
@@ -239,8 +242,10 @@ class BotEngine:
                     self.voice.speak(status_msg)
                     time.sleep(0.4)  # Debounce
 
-                if keyboard.is_pressed('esc'):
-                    self.exit_event.set()
+                # --- OLD CODE (REPLACED: Bo che do ESC thoat bot, chi thoat khi Close GUI) ---
+                # if keyboard.is_pressed('esc'):
+                #     self.exit_event.set()
+                # -------------------------------------------------------------------------
                 time.sleep(0.1)
 
         finally:

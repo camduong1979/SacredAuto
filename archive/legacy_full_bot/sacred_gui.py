@@ -20,10 +20,21 @@ import threading
 import time
 import keyboard
 import pydirectinput
+# --- OLD CODE (REPLACED) ---
+# try:
+#     from sacred_bot import SacredBotMemory
+# except Exception as _e:
+#     SacredBotMemory = None
+# ---------------------------
 try:
     from sacred_bot import SacredBotMemory
 except Exception as _e:
     SacredBotMemory = None
+
+try:
+    from VoiceAssistant import VoiceAssistant
+except Exception as _e:
+    VoiceAssistant = None
 
 # Duong dan config tuong doi voi file nay
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,9 +68,14 @@ class SacredConfigGUI:
         # Bot Runtime Controller
         self.bot = None
         self.bot_thread = None
+        # --- OLD CODE (REPLACED) ---
+        # self.quest_running = False
+        # self._is_closing = False
+        # ---------------------------
         self.quest_thread = None
         self.quest_running = False
         self._is_closing = False
+        self.voice = VoiceAssistant() if VoiceAssistant else None
 
         self._build_toolbar()
         self._build_hud_panel()
@@ -179,43 +195,95 @@ class SacredConfigGUI:
             row=0, column=0, columnspan=3, sticky=tk.W, padx=12, pady=8)
         self._vars["quest.enabled"] = v_en
 
+        # --- OLD CODE (REPLACED) ---
+        # lf = ttk.LabelFrame(f, text="Cấu hình phím & Delay Macro")
+        # lf.grid(row=1, column=0, columnspan=3, sticky="ew", padx=10, pady=4)
+        #
+        # tk.Label(lf, text="Phím kích hoạt (Trigger Key):").grid(
+        #     row=0, column=0, sticky=tk.W, padx=10, pady=5)
+        # v_k = tk.StringVar(value="n")
+        # tk.Entry(lf, textvariable=v_k, width=8).grid(
+        #     row=0, column=1, sticky=tk.W, padx=6)
+        # self._vars["quest.trigger_key"] = v_k
+        #
+        # tk.Label(lf, text="Delay sau Ctrl+X (s):").grid(
+        #     row=1, column=0, sticky=tk.W, padx=10, pady=5)
+        # v_d1 = tk.StringVar(value="0.1")
+        # tk.Spinbox(lf, from_=0.01, to=2.0, increment=0.05,
+        #            textvariable=v_d1, width=8).grid(
+        #     row=1, column=1, sticky=tk.W, padx=6)
+        # self._vars["quest.delay_step1"] = v_d1
+        #
+        # tk.Label(lf, text="Delay sau Click Trái (s):").grid(
+        #     row=2, column=0, sticky=tk.W, padx=10, pady=5)
+        # v_d2 = tk.StringVar(value="0.1")
+        # tk.Spinbox(lf, from_=0.01, to=2.0, increment=0.05,
+        #            textvariable=v_d2, width=8).grid(
+        #     row=2, column=1, sticky=tk.W, padx=6)
+        # self._vars["quest.delay_step2"] = v_d2
+        #
+        # tk.Label(lf, text="Delay sau Enter / Chu kỳ lặp (s):").grid(
+        #     row=3, column=0, sticky=tk.W, padx=10, pady=5)
+        # v_d3 = tk.StringVar(value="0.4")
+        # tk.Spinbox(lf, from_=0.05, to=5.0, increment=0.05,
+        #            textvariable=v_d3, width=8).grid(
+        #     row=3, column=1, sticky=tk.W, padx=6)
+        # self._vars["quest.delay_step3"] = v_d3
+        #
+        # tk.Label(f,
+        #          text="* Hướng dẫn Farm Quest:\n"
+        #               "  Giữ hoặc nhấn phím kích hoạt trong game để tự động thực hiện:\n"
+        #               "    1. Nhấn Ctrl+X (mở hội thoại NPC / quest)\n"
+        #               "    2. Click chuột trái vào vị trí chỉ định\n"
+        #               "    3. Nhấn Enter để hoàn tất hoặc nhận thưởng",
+        #          fg="#444", justify=tk.LEFT).grid(row=2, column=0, columnspan=3,
+        #                                           sticky=tk.W, padx=12, pady=10)
+        # ---------------------------
         lf = ttk.LabelFrame(f, text="Cấu hình phím & Delay Macro")
         lf.grid(row=1, column=0, columnspan=3, sticky="ew", padx=10, pady=4)
 
-        tk.Label(lf, text="Phím kích hoạt (Trigger Key):").grid(
+        tk.Label(lf, text="Phím Bật/Tắt chế độ (Toggle Key):").grid(
             row=0, column=0, sticky=tk.W, padx=10, pady=5)
-        v_k = tk.StringVar(value="n")
-        tk.Entry(lf, textvariable=v_k, width=8).grid(
+        v_tog = tk.StringVar(value=".")
+        tk.Entry(lf, textvariable=v_tog, width=8).grid(
             row=0, column=1, sticky=tk.W, padx=6)
+        self._vars["quest.toggle_key"] = v_tog
+
+        tk.Label(lf, text="Phím kích hoạt (Trigger Key):").grid(
+            row=1, column=0, sticky=tk.W, padx=10, pady=5)
+        v_k = tk.StringVar(value="/")
+        tk.Entry(lf, textvariable=v_k, width=8).grid(
+            row=1, column=1, sticky=tk.W, padx=6)
         self._vars["quest.trigger_key"] = v_k
 
         tk.Label(lf, text="Delay sau Ctrl+X (s):").grid(
-            row=1, column=0, sticky=tk.W, padx=10, pady=5)
+            row=2, column=0, sticky=tk.W, padx=10, pady=5)
         v_d1 = tk.StringVar(value="0.1")
         tk.Spinbox(lf, from_=0.01, to=2.0, increment=0.05,
                    textvariable=v_d1, width=8).grid(
-            row=1, column=1, sticky=tk.W, padx=6)
+            row=2, column=1, sticky=tk.W, padx=6)
         self._vars["quest.delay_step1"] = v_d1
 
         tk.Label(lf, text="Delay sau Click Trái (s):").grid(
-            row=2, column=0, sticky=tk.W, padx=10, pady=5)
+            row=3, column=0, sticky=tk.W, padx=10, pady=5)
         v_d2 = tk.StringVar(value="0.1")
         tk.Spinbox(lf, from_=0.01, to=2.0, increment=0.05,
                    textvariable=v_d2, width=8).grid(
-            row=2, column=1, sticky=tk.W, padx=6)
+            row=3, column=1, sticky=tk.W, padx=6)
         self._vars["quest.delay_step2"] = v_d2
 
         tk.Label(lf, text="Delay sau Enter / Chu kỳ lặp (s):").grid(
-            row=3, column=0, sticky=tk.W, padx=10, pady=5)
+            row=4, column=0, sticky=tk.W, padx=10, pady=5)
         v_d3 = tk.StringVar(value="0.4")
         tk.Spinbox(lf, from_=0.05, to=5.0, increment=0.05,
                    textvariable=v_d3, width=8).grid(
-            row=3, column=1, sticky=tk.W, padx=6)
+            row=4, column=1, sticky=tk.W, padx=6)
         self._vars["quest.delay_step3"] = v_d3
 
         tk.Label(f,
                  text="* Hướng dẫn Farm Quest:\n"
-                      "  Giữ hoặc nhấn phím kích hoạt trong game để tự động thực hiện:\n"
+                      "  - Phím Bật/Tắt: Bật hoặc tắt chế độ Quest từ bàn phím (có thông báo bằng lời).\n"
+                      "  - Phím Kích hoạt: Giữ hoặc nhấn trong game để thực hiện chuỗi thao tác:\n"
                       "    1. Nhấn Ctrl+X (mở hội thoại NPC / quest)\n"
                       "    2. Click chuột trái vào vị trí chỉ định\n"
                       "    3. Nhấn Enter để hoàn tất hoặc nhận thưởng",
@@ -230,11 +298,20 @@ class SacredConfigGUI:
         self.nb.add(f, text="  Global  ")
         tk.Label(f, text="Toggle Key (bat / tat bot):").grid(
             row=0, column=0, sticky=tk.W, padx=12, pady=10)
-        v = tk.StringVar()
+        # --- OLD CODE (REPLACED) ---
+        # v = tk.StringVar()
+        # tk.Entry(f, textvariable=v, width=10).grid(
+        #     row=0, column=1, sticky=tk.W, padx=6)
+        # self._vars["global.toggle_key"] = v
+        # tk.Label(f, text="(Nhan phim nay trong game de bat/tat bot)",
+        #          fg="gray").grid(row=1, column=0, columnspan=3,
+        #                          sticky=tk.W, padx=12)
+        # ---------------------------
+        v = tk.StringVar(value=",")
         tk.Entry(f, textvariable=v, width=10).grid(
             row=0, column=1, sticky=tk.W, padx=6)
         self._vars["global.toggle_key"] = v
-        tk.Label(f, text="(Nhan phim nay trong game de bat/tat bot)",
+        tk.Label(f, text="(Nhan phim nay trong game de bat/tat bot - mac dinh: ,)",
                  fg="gray").grid(row=1, column=0, columnspan=3,
                                  sticky=tk.W, padx=12)
 
@@ -520,7 +597,10 @@ class SacredConfigGUI:
 
         # Global
         g = cfg.get("global", {})
-        self._set("global.toggle_key", g.get("toggle_key", "d"))
+        # --- OLD CODE (REPLACED) ---
+        # self._set("global.toggle_key", g.get("toggle_key", "d"))
+        # ---------------------------
+        self._set("global.toggle_key", g.get("toggle_key", ","))
 
         # Potion
         pot = cfg.get("potion_system", {})
@@ -558,9 +638,18 @@ class SacredConfigGUI:
         # --- OLD CODE (REPLACED: chua load quest_system) ---
         # --------------------------------------------------
         # Quest System
+        # --- OLD CODE (REPLACED) ---
+        # qst = cfg.get("quest_system", {})
+        # self._set("quest.enabled",     qst.get("enabled", True))
+        # self._set("quest.trigger_key", qst.get("trigger_key", "n"))
+        # self._set("quest.delay_step1", qst.get("delay_step1", 0.1))
+        # self._set("quest.delay_step2", qst.get("delay_step2", 0.1))
+        # self._set("quest.delay_step3", qst.get("delay_step3", 0.4))
+        # ---------------------------
         qst = cfg.get("quest_system", {})
         self._set("quest.enabled",     qst.get("enabled", True))
-        self._set("quest.trigger_key", qst.get("trigger_key", "n"))
+        self._set("quest.toggle_key",  qst.get("toggle_key", "."))
+        self._set("quest.trigger_key", qst.get("trigger_key", "/"))
         self._set("quest.delay_step1", qst.get("delay_step1", 0.1))
         self._set("quest.delay_step2", qst.get("delay_step2", 0.1))
         self._set("quest.delay_step3", qst.get("delay_step3", 0.4))
@@ -643,9 +732,19 @@ class SacredConfigGUI:
             # --- OLD CODE (REPLACED: chua save quest_system) ---
             # --------------------------------------------------
             # Quest System
+            # --- OLD CODE (REPLACED) ---
+            # cfg.setdefault("quest_system", {}).update({
+            #     "enabled":     self._get_bool("quest.enabled", True),
+            #     "trigger_key": self._get_str("quest.trigger_key", "n"),
+            #     "delay_step1": self._get_float("quest.delay_step1", 0.1),
+            #     "delay_step2": self._get_float("quest.delay_step2", 0.1),
+            #     "delay_step3": self._get_float("quest.delay_step3", 0.4),
+            # })
+            # ---------------------------
             cfg.setdefault("quest_system", {}).update({
                 "enabled":     self._get_bool("quest.enabled", True),
-                "trigger_key": self._get_str("quest.trigger_key", "n"),
+                "toggle_key":  self._get_str("quest.toggle_key", "."),
+                "trigger_key": self._get_str("quest.trigger_key", "/"),
                 "delay_step1": self._get_float("quest.delay_step1", 0.1),
                 "delay_step2": self._get_float("quest.delay_step2", 0.1),
                 "delay_step3": self._get_float("quest.delay_step3", 0.4),
@@ -719,20 +818,41 @@ class SacredConfigGUI:
     # ------------------------------------------------------------------
     # FARM QUEST CONTROLLER (DOC LAP VOI MAIN BOT)
     # ------------------------------------------------------------------
-    def start_quest(self):
+    # --- OLD CODE (REPLACED) ---
+    # def start_quest(self):
+    #     """Khoi chay che do Farm Quest (Tu dong dung Bot neu dang chay)."""
+    #     # Tu dong dung Bot de tranh xung dot thao tac
+    #     if self.bot and self.bot.is_running:
+    #         self.stop_bot()
+    #
+    #     self.quest_running = True
+    #     trig_key = self._get_str("quest.trigger_key", "n")
+    #     self.status_var.set(f"Đã BẬT Farm Quest Macro (Nhấn / giữ phím '{trig_key}' trong game)")
+    #
+    # def stop_quest(self):
+    #     """Tat che do Farm Quest."""
+    #     self.quest_running = False
+    #     self.status_var.set("Đã TẮT Farm Quest Macro")
+    # ---------------------------
+    def start_quest(self, announce: bool = True):
         """Khoi chay che do Farm Quest (Tu dong dung Bot neu dang chay)."""
         # Tu dong dung Bot de tranh xung dot thao tac
         if self.bot and self.bot.is_running:
             self.stop_bot()
 
         self.quest_running = True
-        trig_key = self._get_str("quest.trigger_key", "n")
-        self.status_var.set(f"Đã BẬT Farm Quest Macro (Nhấn / giữ phím '{trig_key}' trong game)")
+        trig_key = self._get_str("quest.trigger_key", "/")
+        tog_key = self._get_str("quest.toggle_key", ".")
+        self.status_var.set(f"Đã BẬT Farm Quest Macro (Phím tắt: '{tog_key}' | Kích hoạt: '{trig_key}')")
+        if announce and hasattr(self, 'voice') and self.voice:
+            self.voice.speak("Đã bật farm quest")
 
-    def stop_quest(self):
+    def stop_quest(self, announce: bool = True):
         """Tat che do Farm Quest."""
         self.quest_running = False
         self.status_var.set("Đã TẮT Farm Quest Macro")
+        if announce and hasattr(self, 'voice') and self.voice:
+            self.voice.speak("Đã tắt farm quest")
 
     def _bot_run_loop(self):
         """Vong lap chay bot tren thread rieng."""
@@ -748,15 +868,56 @@ class SacredConfigGUI:
         self.quest_thread = threading.Thread(target=self._quest_worker, daemon=True, name="QuestWorker")
         self.quest_thread.start()
 
+    # --- OLD CODE (REPLACED) ---
+    # def _quest_worker(self):
+    #     """Worker thuc thi chuoi thao tac Quest Macro khi che do Farm Quest dang BAT."""
+    #     pydirectinput.FAILSAFE = False
+    #     while not self._is_closing:
+    #         try:
+    #             if self.quest_running:
+    #                 trig_key = self._get_str("quest.trigger_key", "n").strip().lower()
+    #                 if not trig_key:
+    #                     trig_key = "n"
+    #                 d1 = self._get_float("quest.delay_step1", 0.1)
+    #                 d2 = self._get_float("quest.delay_step2", 0.1)
+    #                 d3 = self._get_float("quest.delay_step3", 0.4)
+    #
+    #                 if keyboard.is_pressed(trig_key):
+    #                     pydirectinput.keyDown('ctrl')
+    #                     pydirectinput.press('x')
+    #                     pydirectinput.keyUp('ctrl')
+    #                     time.sleep(d1)
+    #                     pydirectinput.click(button='left')
+    #                     time.sleep(d2)
+    #                     pydirectinput.press('enter')
+    #                     time.sleep(d3)
+    #         except Exception:
+    #             pass
+    #         time.sleep(0.02)
+    # ---------------------------
     def _quest_worker(self):
-        """Worker thuc thi chuoi thao tac Quest Macro khi che do Farm Quest dang BAT."""
+        """Worker lang nghe phim toggle va thuc thi chuoi thao tac Quest Macro khi dang BAT."""
         pydirectinput.FAILSAFE = False
+        toggle_last_state = False
         while not self._is_closing:
             try:
+                # 1. Lang nghe phim toggle bat/tat Quest (mac dinh: '.')
+                toggle_key = self._get_str("quest.toggle_key", ".").strip().lower()
+                if toggle_key:
+                    is_toggle_down = keyboard.is_pressed(toggle_key)
+                    if is_toggle_down and not toggle_last_state:
+                        if self.quest_running:
+                            self.stop_quest(announce=True)
+                        else:
+                            self.start_quest(announce=True)
+                        time.sleep(0.3)  # Debounce
+                    toggle_last_state = is_toggle_down
+
+                # 2. Thao tac Macro khi Farm Quest dang BAT (mac dinh: '/')
                 if self.quest_running:
-                    trig_key = self._get_str("quest.trigger_key", "n").strip().lower()
+                    trig_key = self._get_str("quest.trigger_key", "/").strip().lower()
                     if not trig_key:
-                        trig_key = "n"
+                        trig_key = "/"
                     d1 = self._get_float("quest.delay_step1", 0.1)
                     d2 = self._get_float("quest.delay_step2", 0.1)
                     d3 = self._get_float("quest.delay_step3", 0.4)
@@ -811,11 +972,19 @@ class SacredConfigGUI:
                 self.lbl_event_status.config(text="Event: Cho khoi chay")
 
             # 2. Quest Macro HUD Status
+            # --- OLD CODE (REPLACED) ---
+            # if self.quest_running:
+            #     trig_key = self._get_str("quest.trigger_key", "n")
+            #     self.lbl_quest_status.config(text=f"Quest: ON ('{trig_key}')", bg="#FFE0B2", fg="#E65100")
+            # else:
+            #     self.lbl_quest_status.config(text="Quest: OFF", bg="#EEEEEE", fg="#757575")
+            # ---------------------------
             if self.quest_running:
-                trig_key = self._get_str("quest.trigger_key", "n")
+                trig_key = self._get_str("quest.trigger_key", "/")
                 self.lbl_quest_status.config(text=f"Quest: ON ('{trig_key}')", bg="#FFE0B2", fg="#E65100")
             else:
-                self.lbl_quest_status.config(text="Quest: OFF", bg="#EEEEEE", fg="#757575")
+                tog_key = self._get_str("quest.toggle_key", ".")
+                self.lbl_quest_status.config(text=f"Quest: OFF [{tog_key}]", bg="#EEEEEE", fg="#757575")
 
         except Exception:
             pass

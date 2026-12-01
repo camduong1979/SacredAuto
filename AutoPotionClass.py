@@ -2,12 +2,17 @@
 from SacredUtils import get_pointer_address # Import hàm dùng chung
 
 class AutoPotion:
+    # # --- HARD-CODE ĐỊA CHỈ TẠI ĐÂY (KHÔNG SỢ SAI) ---
+    # BASE_OFFSET = 0x006D5C40        # Base Máu & EXP Nhân vật
+    # OFFSETS = [0x4, 0x4, 0x4D8]     # Offset Máu
+    # EXP_OFFSETS = [0x4, 0x4, 0x3B4] # Offset Kinh nghiệm (EXP)
+    # # -----------------------------------------------
     # --- HARD-CODE ĐỊA CHỈ TẠI ĐÂY (KHÔNG SỢ SAI) ---
-    BASE_OFFSET = 0x006D5C40        # Base Máu & EXP Nhân vật
+    BASE_OFFSET = 0x006D3BC0 #0x006D5C40        # Base Máu & EXP Nhân vật
     OFFSETS = [0x4, 0x4, 0x4D8]     # Offset Máu
     EXP_OFFSETS = [0x4, 0x4, 0x3B4] # Offset Kinh nghiệm (EXP)
     # -----------------------------------------------
-
+    
     def __init__(self, pm, module_addr):
         self.pm = pm
         self.module_addr = module_addr

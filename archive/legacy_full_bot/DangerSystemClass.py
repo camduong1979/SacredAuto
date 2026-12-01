@@ -2,15 +2,26 @@
 from SacredUtils import get_pointer_address # Import hàm dùng chung
 
 class DangerSystem:
+    # # --- HARD-CODE ĐỊA CHỈ TẠI ĐÂY ---
+    # BASE_OFFSET = 0x013E9FA4        # Base Quái / Threat
+    # OFFSETS = [0xD38]               # Offset Quái [0xCC0]    
+
+    # # --- ĐỊA CHỈ DANH SÁCH QUÁI & MOUSE HOVER ---
+    # MONSTER_STRUCT_SIZE = 0x88      # Bước nhảy giữa các slot quái
+    # MONSTER_START_OFFSET = 0xE30    # Offset quái đầu tiên
+    
+    # MOUSE_HOVER_BASE = 0x008DDB5C   # Base chuột trỏ vật thể
+    # MOUSE_HOVER_OFFSET = 0x6C       # Offset ID đối tượng dưới chuột
+    # # ---------------------------------------------
     # --- HARD-CODE ĐỊA CHỈ TẠI ĐÂY ---
-    BASE_OFFSET = 0x013E9FA4        # Base Quái / Threat
+    BASE_OFFSET = 0x013E7F24#0x013E9FA4        # Base Quái / Threat
     OFFSETS = [0xD38]               # Offset Quái [0xCC0]    
 
     # --- ĐỊA CHỈ DANH SÁCH QUÁI & MOUSE HOVER ---
     MONSTER_STRUCT_SIZE = 0x88      # Bước nhảy giữa các slot quái
     MONSTER_START_OFFSET = 0xE30    # Offset quái đầu tiên
     
-    MOUSE_HOVER_BASE = 0x008DDB5C   # Base chuột trỏ vật thể
+    MOUSE_HOVER_BASE = 0x008DBADC #0x008DDB5C   # Base chuột trỏ vật thể
     MOUSE_HOVER_OFFSET = 0x6C       # Offset ID đối tượng dưới chuột
     # ---------------------------------------------
 

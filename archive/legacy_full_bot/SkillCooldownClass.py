@@ -18,9 +18,12 @@ class SkillCooldownManager:
         fstp dword ptr [esi+ecx+12]
         jmp returnhere
     """
-    # 8 byte mã máy gốc chuẩn của game tại 00562B13
+    # 8 byte mã máy gốc chuẩn của game tại 005629D3 (hoặc 00562B13)
     ORIGINAL_BYTES = bytes([0xD8, 0x6C, 0x0E, 0x12, 0xD9, 0x5C, 0x0E, 0x12])
-    HOOK_OFFSET = 0x00162B13  # 0x00562B13 - 0x00400000
+    # --- OLD CODE (REPLACED) ---
+    # HOOK_OFFSET = 0x00162B13  # 0x00562B13 - 0x00400000
+    # ---------------------------
+    HOOK_OFFSET = 0x001629D3  # 0x005629D3 - 0x00400000 (Sacred_reborn.exe)
 
     def __init__(self, pm, module_addr):
         self.pm = pm
@@ -31,11 +34,24 @@ class SkillCooldownManager:
         self.is_hooked = False
 
     def install(self):
-        """Cấp phát bộ nhớ, ghi bytecode hook và kích hoạt chuyển hướng tại 00562B13."""
+        """Cấp phát bộ nhớ, ghi bytecode hook và kích hoạt chuyển hướng tại hook_addr."""
         if self.is_hooked:
             return True
         try:
-            # 1. Cấp phát 2048 bytes trong process Sacred.exe
+            # --- OLD CODE (REPLACED: khong kiem tra ORIGINAL_BYTES truoc khi patch) ---
+            # # 1. Cấp phát 2048 bytes trong process Sacred.exe
+            # --------------------------------------------------------------------------
+            # 0. Chốt chặn an toàn: Kiểm tra 8 byte gốc trước khi ghi đè vào mã máy game
+            current_bytes = self.pm.read_bytes(self.hook_addr, len(self.ORIGINAL_BYTES))
+            if current_bytes != self.ORIGINAL_BYTES:
+                print(
+                    f"[HOOK ABORTED] Bytes tại {hex(self.hook_addr)} không khớp ORIGINAL_BYTES "
+                    f"(Thấy: {current_bytes.hex(' ')} | Cần: {self.ORIGINAL_BYTES.hex(' ')}). "
+                    "Từ chối ghi đè để tránh crash game!"
+                )
+                return False
+
+            # 1. Cấp phát 2048 bytes trong process game
             self.allocated_mem = self.pm.allocate(2048)
             if not self.allocated_mem:
                 print("[HOOK ERROR] Không thể cấp phát bộ nhớ trong game cho Cooldown Hook!")
@@ -117,8 +133,13 @@ class SkillCooldownManager:
         """Khôi phục mã máy gốc của game."""
         if self.is_hooked:
             try:
-                self.pm.write_bytes(self.hook_addr, self.ORIGINAL_BYTES, len(self.ORIGINAL_BYTES))
-                print("[HOOK] Đã gỡ bỏ Cooldown Memory Hook và khôi phục mã gốc game an toàn.")
+                # --- OLD CODE (REPLACED) ---
+                # self.pm.write_bytes(self.hook_addr, self.ORIGINAL_BYTES, len(self.ORIGINAL_BYTES))
+                # print("[HOOK] Đã gỡ bỏ Cooldown Memory Hook và khôi phục mã gốc game an toàn.")
+                # ---------------------------
+                if self.pm and getattr(self.pm, 'process_handle', None):
+                    self.pm.write_bytes(self.hook_addr, self.ORIGINAL_BYTES, len(self.ORIGINAL_BYTES))
+                    print("[HOOK] Đã gỡ bỏ Cooldown Memory Hook và khôi phục mã gốc game an toàn.")
             except Exception as e:
                 print(f"[HOOK UNINSTALL ERROR] Lỗi gỡ hook: {e}")
             self.is_hooked = False

@@ -38,7 +38,7 @@ class SacredBotMemory(BotEngine):
                 self.cooldown_hook.uninstall()
                 self.cooldown_hook = None
 
-            p_name = "sacred.exe"
+            p_name = "Sacred_reborn.exe"
             self.pm = pymem.Pymem(p_name)
             self.module_addr = pymem.process.module_from_name(self.pm.process_handle, p_name).lpBaseOfDll
 
@@ -46,9 +46,15 @@ class SacredBotMemory(BotEngine):
             self.potion_sys = AutoPotion(self.pm, self.module_addr)
             self.danger_sys = DangerSystem(self.pm, self.module_addr)
 
-            # 3. Khởi tạo & Cài đặt Cooldown Memory Hook (00562B13)
+            # --- OLD CODE (REPLACED: luon install hook du auto_buff_system.enabled = false) ---
+            # # 3. Khởi tạo & Cài đặt Cooldown Memory Hook (00562B13)
+            # self.cooldown_hook = SkillCooldownManager(self.pm, self.module_addr)
+            # self.cooldown_hook.install()
+            # ------------------------------------------------------------------------------------
+            # 3. Khởi tạo Cooldown Memory Hook (Chỉ install khi Auto Buff đang bật)
             self.cooldown_hook = SkillCooldownManager(self.pm, self.module_addr)
-            self.cooldown_hook.install()
+            if self.config.get('auto_buff_system', {}).get('enabled', False):
+                self.cooldown_hook.install()
 
             # 4. Khởi tạo Input & Backend Managers
             self.hotkey_sys = HotKeySystem(self.config.get('hotkey_system', {}))
@@ -75,6 +81,16 @@ class SacredBotMemory(BotEngine):
         except Exception as e:
             print(f"[CONNECT ERROR]: {e}")
             return False
+
+    def reload_all_configs(self):
+        """Đồng bộ config mới và bật/tắt Cooldown Hook theo trạng thái auto_buff_system.enabled."""
+        super().reload_all_configs()
+        if self.cooldown_hook and self.game_connected:
+            buff_enabled = self.config.get('auto_buff_system', {}).get('enabled', False)
+            if buff_enabled and not getattr(self.cooldown_hook, 'is_hooked', False):
+                self.cooldown_hook.install()
+            elif not buff_enabled and getattr(self.cooldown_hook, 'is_hooked', False):
+                self.cooldown_hook.uninstall()
 
     def targeting_worker(self):
         """
